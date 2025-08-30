@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Submit Advisory Request</h2>
+  <form method="post">
+    <div class="row">
+      <div>
+        <label>Crop Type</label>
+        <input type="text" name="crop_type" required>
+      </div>
+      <div>
+        <label>Problem Description</label>
+        <textarea name="problem_description" required></textarea>
+      </div>
+    </div>
+    <button type="submit">Submit</button>
+  </form>
+</div>
+{% endblock %}
+
+

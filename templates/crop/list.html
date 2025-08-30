@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Crop History</h2>
+  <a class="btn-primary" href="{{ url_for('crop.log_entry') }}">Log New Entry</a>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Stage</th><th>Date</th><th>Notes</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr><td>{{ r.crop_id }}</td><td>{{ r.crop_name }}</td><td>{{ r.stage }}</td><td>{{ r.date }}</td><td>{{ r.notes }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

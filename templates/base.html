@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi360 - One Stop for Everything Agriculture</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar{% if session.get('role') == 'farmer' %} farmer-nav{% endif %}">
+        <div class="container">
+            <a class="brand" href="{{ url_for('index') }}">Krishi360</a>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('index') }}">Home</a></li>
+                {% if session.get('user_id') %}
+                    <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    {% if session.get('role') in ['farmer','admin'] %}
+                        <li><a href="{{ url_for('equipment.list_equipment') }}">Equipment</a></li>
+                        <li><a href="{{ url_for('crop.list_entries') }}">Crop Monitoring</a></li>
+                        <li><a href="{{ url_for('storage.list_facilities') }}">Storage</a></li>
+                        <li><a href="{{ url_for('logistics.list_transports') }}">Logistics</a></li>
+                    {% endif %}
+                    {% if session.get('role') in ['consultant','admin'] %}
+                        <li><a href="{{ url_for('advisory.list_requests') }}">Advisory</a></li>
+                    {% endif %}
+                    {% if session.get('role') in ['trader','admin'] %}
+                        <li><a href="{{ url_for('marketplace.list_products') }}">Marketplace</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+                    <li><a href="{{ url_for('auth.signup') }}" class="btn">Sign Up</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash">
+            {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">&copy; {{ 2025 }} Krishi360</div>
+    </footer>
+</body>
+</html>
+
+

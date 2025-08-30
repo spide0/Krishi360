@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Add Equipment</h2>
+  <form method="post">
+    <div class="row">
+      <div>
+        <label>Equipment Name</label>
+        <input type="text" name="equipment_name" required>
+      </div>
+      <div>
+        <label>Type</label>
+        <input type="text" name="type" required>
+      </div>
+      <div>
+        <label>Price per Day</label>
+        <input type="number" name="price_per_day" step="0.01" required>
+      </div>
+      <div>
+        <label>Availability</label>
+        <select name="availability">
+          <option value="available">Available</option>
+          <option value="booked">Booked</option>
+        </select>
+      </div>
+    </div>
+    <button type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}
+
+

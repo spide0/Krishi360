@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Advisory Requests</h2>
+  {% if session.get('role') in ['farmer','admin'] %}
+    <a class="btn-primary" href="{{ url_for('advisory.submit_request') }}">Submit Advisory Request</a>
+  {% endif %}
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Farmer</th><th>Crop</th><th>Description</th><th>Status</th><th>Expert Reply</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.request_id }}</td>
+        <td>{{ r.farmer_id }}</td>
+        <td>{{ r.crop_type }}</td>
+        <td>{{ r.problem_description }}</td>
+        <td>{{ r.status }}</td>
+        <td>{{ r.expert_reply or '-' }}</td>
+        <td>
+          {% if session.get('role') in ['consultant','admin'] %}
+          <form method="post" action="{{ url_for('advisory.reply_request', request_id=r.request_id) }}">
+            <textarea name="expert_reply" placeholder="Reply" required></textarea>
+            <select name="status"><option value="answered">Answered</option><option value="open" {% if r.status=='open' %}selected{% endif %}>Open</option></select>
+            <button type="submit">Save</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

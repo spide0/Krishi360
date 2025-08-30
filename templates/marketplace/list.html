@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Marketplace</h2>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <a class="btn-primary" href="{{ url_for('marketplace.add_product') }}">Add Product</a>
+    {% if session.get('role') in ['trader','admin'] %}
+    <a class="btn-primary" href="{{ url_for('marketplace.download_report') }}">Download CSV</a>
+    {% endif %}
+  </div>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Description</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for p in products %}
+      <tr>
+        <td>{{ p.product_id }}</td>
+        <td>{{ p.product_name }}</td>
+        <td>{{ p.category }}</td>
+        <td>{{ p.price }}</td>
+        <td>{{ p.stock }}</td>
+        <td>{{ p.description }}</td>
+        <td>
+          {% if p.stock > 0 %}
+          <form method="post" action="{{ url_for('marketplace.buy_product', product_id=p.product_id) }}">
+            <input type="number" name="quantity" value="1" min="1" max="{{ p.stock }}">
+            <button type="submit">Buy</button>
+          </form>
+          {% else %}Out of stock{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <h3>Products by Name (Stock)</h3>
+    <canvas id="chartByName" height="140"></canvas>
+  </div>
+  <div class="card">
+    <h3>Products by Category (Count)</h3>
+    <canvas id="chartByCategory" height="140"></canvas>
+  </div>
+  <div class="card">
+    <h3>Price per Product</h3>
+    <canvas id="chartPrice" height="140"></canvas>
+  </div>
+  <div class="card">
+    <h3>Stock per Product</h3>
+    <canvas id="chartStock" height="140"></canvas>
+  </div>
+  
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const products = {{ products|tojson }};
+  const names = products.map(p => p.product_name);
+  const prices = products.map(p => Number(p.price));
+  const stocks = products.map(p => Number(p.stock));
+  // Aggregate categories
+  const catMap = {};
+  products.forEach(p => { const c = p.category || 'Other'; catMap[c] = (catMap[c]||0)+1; });
+  const catLabels = Object.keys(catMap);
+  const catCounts = Object.values(catMap);
+
+  const palette = ['#2f7d32','#8d6e63','#42a5f5','#ffb300','#66bb6a','#ab47bc','#26a69a','#ef5350','#7e57c2','#26c6da'];
+
+  new Chart(document.getElementById('chartByName'), {
+    type: 'bar', data: { labels: names, datasets: [{ label: 'Stock', data: stocks, backgroundColor: palette }]},
+    options: { plugins: { legend: { display: false }}, scales: { x: { ticks: { autoSkip: false }}} }
+  });
+
+  new Chart(document.getElementById('chartByCategory'), {
+    type: 'doughnut', data: { labels: catLabels, datasets: [{ data: catCounts, backgroundColor: palette }]}
+  });
+
+  new Chart(document.getElementById('chartPrice'), {
+    type: 'line', data: { labels: names, datasets: [{ label: 'Price', data: prices, borderColor: '#ff7043', backgroundColor: 'rgba(255,112,67,.2)', fill: true }]},
+    options: { plugins: { legend: { display: true }}, scales: { x: { ticks: { autoSkip: false }}} }
+  });
+
+  new Chart(document.getElementById('chartStock'), {
+    type: 'bar', data: { labels: names, datasets: [{ label: 'Stock', data: stocks, backgroundColor: '#26a69a' }]},
+    options: { plugins: { legend: { display: true }}, scales: { x: { ticks: { autoSkip: false }}} }
+  });
+</script>
+{% endblock %}
+
+

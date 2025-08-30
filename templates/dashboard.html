@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if session.get('role') == 'farmer' %}
+<div class="farmer-hero">
+  <div class="farmer-hero-overlay">
+    <div class="container">
+      <h2 style="margin:0;color:#fff;">Welcome, {{ session.get('full_name') }}</h2>
+      <p style="margin:6px 0 0;color:#e8f5e9;">Your farm at a glance</p>
+    </div>
+  </div>
+  
+</div>
+{% endif %}
+<div class="card">
+  <h2>Dashboard</h2>
+  <p>Hello {{ session.get('full_name') }}, role: <strong>{{ session.get('role') }}</strong></p>
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-number">{{ metrics.equipment }}</div>
+      <div class="stat-label">Equipment</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">{{ metrics.advisory_open }}</div>
+      <div class="stat-label">Open Advisory</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">{{ metrics.crops }}</div>
+      <div class="stat-label">Crop Logs</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">{{ metrics.products }}</div>
+      <div class="stat-label">Products</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">{{ metrics.storage_available }}</div>
+      <div class="stat-label">Storage Units Free</div>
+    </div>
+    <div class="stat">
+      <div class="stat-number">{{ metrics.transport_requests }}</div>
+      <div class="stat-label">Transport Requests</div>
+    </div>
+  </div>
+  <canvas id="pieChart" height="100" style="max-width: 260px; margin: 10px auto; display:block;"></canvas>
+</div>
+
+<div class="grid">
+  {% if session.get('role') == 'farmer' %}
+    <div class="card colorful farmer-card"><h3>Equipment</h3><a class="btn-primary" href="{{ url_for('equipment.list_equipment') }}">Browse Equipment</a></div>
+    <div class="card colorful farmer-card"><h3>Crop Monitoring</h3><a class="btn-primary" href="{{ url_for('crop.list_entries') }}">View Crop History</a></div>
+    <div class="card colorful farmer-card"><h3>Storage</h3><a class="btn-primary" href="{{ url_for('storage.list_facilities') }}">Find Storage</a></div>
+    <div class="card colorful farmer-card"><h3>Logistics</h3><a class="btn-primary" href="{{ url_for('logistics.list_transports') }}">Transport Requests</a></div>
+    <div class="card colorful farmer-card">
+      <h3>Quick Advisory</h3>
+      <form method="post" action="{{ url_for('advisory.submit_request') }}">
+        <div class="row">
+          <div>
+            <label>Your User ID</label>
+            <input type="text" value="{{ session.get('user_id') }}" readonly>
+          </div>
+          <div>
+            <label>Crop Type</label>
+            <input type="text" name="crop_type" placeholder="e.g., Wheat" required>
+          </div>
+          <div style="grid-column: 1 / -1;">
+            <label>Describe Your Problem</label>
+            <textarea name="problem_description" placeholder="Pests, diseases, irrigation issues..." required></textarea>
+          </div>
+        </div>
+        <button type="submit">Submit Advisory</button>
+      </form>
+    </div>
+  {% elif session.get('role') == 'consultant' %}
+    <div class="card colorful"><h3>Advisory</h3><a class="btn-primary" href="{{ url_for('advisory.list_requests') }}">View Advisory Requests</a></div>
+  {% elif session.get('role') == 'trader' %}
+    <div class="card colorful trader-card"><h3>Marketplace</h3><a class="btn-primary" href="{{ url_for('marketplace.list_products') }}">Browse Products</a>
+      <div style="margin-top:10px;">
+        <a class="btn-primary" href="{{ url_for('marketplace.download_report') }}">Download Report (CSV)</a>
+      </div>
+    </div>
+  {% elif session.get('role') == 'admin' %}
+    <div class="card colorful"><h3>Admin Controls</h3>
+      <ul>
+        <li><a href="{{ url_for('equipment.list_equipment') }}">Manage Equipment</a></li>
+        <li><a href="{{ url_for('advisory.list_requests') }}">Moderate Advisory</a></li>
+        <li><a href="{{ url_for('crop.list_entries') }}">Review Crop Logs</a></li>
+        <li><a href="{{ url_for('marketplace.list_products') }}">Oversee Marketplace</a></li>
+        <li><a href="{{ url_for('storage.list_facilities') }}">Manage Storage</a></li>
+        <li><a href="{{ url_for('logistics.list_transports') }}">Monitor Logistics</a></li>
+      </ul>
+    </div>
+  {% endif %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const ctx = document.getElementById('pieChart');
+    const data = {
+      labels: ['Equipment', 'Advisory', 'Crops', 'Products', 'Storage free', 'Transport'],
+      datasets: [{
+        data: [{{ metrics.equipment }}, {{ metrics.advisory_open }}, {{ metrics.crops }}, {{ metrics.products }}, {{ metrics.storage_available }}, {{ metrics.transport_requests }}],
+        backgroundColor: ['#2f7d32','#8d6e63','#42a5f5','#ffb300','#66bb6a','#ab47bc']
+      }]
+    };
+    new Chart(ctx, { type: 'doughnut', data });
+  </script>
+</div>
+{% endblock %}
+
+

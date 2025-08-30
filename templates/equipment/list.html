@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Browse Equipment</h2>
+  <a class="btn-primary" href="{{ url_for('equipment.add_equipment') }}">Add Equipment</a>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th><th>Type</th><th>Price/Day</th><th>Availability</th><th>Owner</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in items %}
+      <tr>
+        <td>{{ i.equipment_name }}</td>
+        <td>{{ i.type }}</td>
+        <td>{{ i.price_per_day }}</td>
+        <td>{{ i.availability }}</td>
+        <td>{{ i.owner_name }}</td>
+        <td>
+          {% if i.availability == 'available' %}
+          <form method="post" action="{{ url_for('equipment.book_equipment', item_id=i.id) }}">
+            <button type="submit">Book</button>
+          </form>
+          {% else %}Booked{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

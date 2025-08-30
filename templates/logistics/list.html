@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Transport Requests</h2>
+  <a class="btn-primary" href="{{ url_for('logistics.request_transport') }}">Request Transport</a>
+  <table>
+    <thead><tr><th>ID</th><th>Pickup</th><th>Drop</th><th>Vehicle</th><th>Cost</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.transport_id }}</td>
+        <td>{{ r.pickup_location }}</td>
+        <td>{{ r.drop_location }}</td>
+        <td>{{ r.vehicle_type }}</td>
+        <td>{{ r.cost }}</td>
+        <td>{{ r.status }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

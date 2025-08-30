@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="home-hero">
+  <div class="container">
+    <h1>Krishi360</h1>
+    <p class="lead">One Stop for Everything Agriculture</p>
+    {% if not session.get('user_id') %}
+      <a class="btn-primary" href="{{ url_for('auth.signup') }}">Get Started</a>
+    {% else %}
+      <a class="btn-primary" href="{{ url_for('dashboard') }}">Go to Dashboard</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="home-stack">
+  <div class="container">
+    <div class="card">
+      <h2>About the App</h2>
+      <p>
+        Krishi360 connects the agriculture ecosystem in a single, easy-to-use platform. Farmers can rent equipment,
+        log crop growth, book storage and transport; traders can list and buy products; consultants can respond to
+        advisory requests. With role-based dashboards, secure authentication, and a MySQL-backed data model, Krishi360
+        streamlines the journey from seed to market.
+      </p>
+    </div>
+    <div class="card">
+      <h3>What you can do</h3>
+      <ul class="home-list">
+        <li><strong>Equipment Rental</strong>: List or book farm equipment.</li>
+        <li><strong>Advisory</strong>: Submit farming issues and get expert replies.</li>
+        <li><strong>Crop Monitoring</strong>: Log stages and notes for your crops.</li>
+        <li><strong>Marketplace</strong>: Trade agricultural products.</li>
+        <li><strong>Storage</strong>: Find facilities and book available space.</li>
+        <li><strong>Logistics</strong>: Request transport and track status.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Quick Links</h3>
+      <ul>
+        <li><a href="{{ url_for('equipment.list_equipment') }}">Agri Equipment Rental & Leasing</a></li>
+        <li><a href="{{ url_for('advisory.list_requests') }}">Digital Agricultural Advisory</a></li>
+        <li><a href="{{ url_for('crop.list_entries') }}">Crop Harvest Monitoring</a></li>
+        <li><a href="{{ url_for('marketplace.list_products') }}">Agri-Commerce Marketplace</a></li>
+        <li><a href="{{ url_for('storage.list_facilities') }}">Post-Harvest Storage Management</a></li>
+        <li><a href="{{ url_for('logistics.list_transports') }}">Agri-Logistics & Transport</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+

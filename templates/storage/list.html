@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Storage Facilities</h2>
+  <a class="btn-primary" href="{{ url_for('storage.list_storage') }}">List Storage Facility</a>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Capacity</th><th>Available</th><th>Price/Unit</th><th>Location</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for s in rows %}
+      <tr>
+        <td>{{ s.storage_id }}</td>
+        <td>{{ s.facility_name }}</td>
+        <td>{{ s.capacity }}</td>
+        <td>{{ s.available_capacity }}</td>
+        <td>{{ s.price_per_unit }}</td>
+        <td>{{ s.location }}</td>
+        <td>
+          {% if s.available_capacity > 0 %}
+            <form method="post" action="{{ url_for('storage.book_storage', storage_id=s.storage_id) }}">
+              <input type="number" min="1" max="{{ s.available_capacity }}" name="units" value="1">
+              <button type="submit">Book</button>
+            </form>
+          {% else %}Full{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+

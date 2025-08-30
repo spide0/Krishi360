@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+  <h2>Add Product</h2>
+  <form method="post">
+    <div class="row">
+      <div>
+        <label>Product Name</label>
+        <input type="text" name="product_name" required>
+      </div>
+      <div>
+        <label>Category</label>
+        <input type="text" name="category" required>
+      </div>
+      <div>
+        <label>Price</label>
+        <input type="number" name="price" step="0.01" required>
+      </div>
+      <div>
+        <label>Stock</label>
+        <input type="number" name="stock" min="0" required>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Description</label>
+        <textarea name="description"></textarea>
+      </div>
+    </div>
+    <button type="submit">Save</button>
+  </form>
+</div>
+{% endblock %}
+
+
